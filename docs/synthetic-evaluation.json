@@ -1,0 +1,752 @@
+[
+  {
+    "case": "aligned",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.6616,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "quarter_turn",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.3559,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "tilt",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.2726,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "perspective",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.2295,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "reduced",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.1582,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "brightness",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.2704,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "shadow",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.2757,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "noise",
+    "expected_rejection": false,
+    "rejected": false,
+    "seconds": 0.4308,
+    "matched": 20,
+    "questions": 20,
+    "exact_score": true,
+    "review_count": 1,
+    "actual": [
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Incorrect",
+        "answer": "C"
+      },
+      {
+        "classification": "Unanswered",
+        "answer": ""
+      },
+      {
+        "classification": "Multiple",
+        "answer": "A, B"
+      },
+      {
+        "classification": "Ambiguous",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      },
+      {
+        "classification": "Correct",
+        "answer": "A"
+      },
+      {
+        "classification": "Correct",
+        "answer": "B"
+      },
+      {
+        "classification": "Correct",
+        "answer": "C"
+      },
+      {
+        "classification": "Correct",
+        "answer": "D"
+      }
+    ]
+  },
+  {
+    "case": "missing_marker",
+    "expected_rejection": true,
+    "rejected": true,
+    "seconds": 0.3879,
+    "message": "Registration failed. Check that all four squares and the template code are visible, the sheet matches the selected layout, and the image is well lit."
+  },
+  {
+    "case": "corrupt",
+    "expected_rejection": true,
+    "rejected": true,
+    "seconds": 0.494,
+    "message": "The image is damaged or unreadable."
+  }
+]

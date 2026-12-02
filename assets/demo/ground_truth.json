@@ -1,0 +1,660 @@
+{
+  "aligned": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "quarter_turn": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "tilt": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "perspective": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "reduced": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "brightness": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "shadow": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "noise": [
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Incorrect",
+      "answer": "C"
+    },
+    {
+      "classification": "Unanswered",
+      "answer": ""
+    },
+    {
+      "classification": "Multiple",
+      "answer": "A, B"
+    },
+    {
+      "classification": "Ambiguous",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    },
+    {
+      "classification": "Correct",
+      "answer": "A"
+    },
+    {
+      "classification": "Correct",
+      "answer": "B"
+    },
+    {
+      "classification": "Correct",
+      "answer": "C"
+    },
+    {
+      "classification": "Correct",
+      "answer": "D"
+    }
+  ],
+  "missing_marker": null,
+  "corrupt": null
+}

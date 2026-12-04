@@ -5,7 +5,7 @@ import streamlit as st
 
 from .model import CHOICES, grade, review
 from .intake import finalize_draft, read_identity
-from .handwriting import matching_saved_name, normalize_digits
+from .handwriting import handwriting_fields, matching_saved_name, normalize_digits
 from .printed_id import valid_id
 from .streamlit_handwriting import read_student_fields
 from .reports import student_report
@@ -32,6 +32,24 @@ def show(image):
     st.image(image, channels="BGR" if image.ndim == 3 else "RGB", width="stretch")
 
 
+def show_upload_scores(drafts):
+    if len(drafts) == 1:
+        draft = drafts[0]
+        summary, _ = grade(draft["exam"], draft["marks"])
+        label = "Provisional score" if summary["Ambiguous"] else "Score"
+        st.metric(label, f"{summary['Score']:g} / {summary['Maximum']:g}", border=True)
+        if summary["Ambiguous"]:
+            st.caption("Review unclear answers to finalize the score.")
+    elif drafts:
+        scores = []
+        for draft in drafts:
+            summary, _ = grade(draft["exam"], draft["marks"])
+            scores.append({"Paper": draft["name"],
+                           "Score": f"{summary['Score']:g} / {summary['Maximum']:g}",
+                           "Answers to check": summary["Ambiguous"]})
+        st.dataframe(scores, hide_index=True, width="stretch")
+
+
 def upload(repo):
     header("Grade Papers", "Choose an exam and upload the completed answer sheets.")
     exam_column, mode_column = st.columns([2, 1])
@@ -39,22 +57,24 @@ def upload(repo):
         exam = select_exam(repo, choose_revision=True)
     with mode_column:
         batch = st.radio("How many papers?", ["One paper", "Several papers"], horizontal=True) == "Several papers"
-    require_identity = hasattr(repo, "role") or repo.has_roster(exam.exam_id)
+    require_identity = ("demo_storage" in st.session_state or hasattr(repo, "role")
+                        or repo.has_roster(exam.exam_id))
     with st.container(border=True, key="grade_upload"):
         st.markdown("#### Upload papers")
         chosen = st.file_uploader("Student answer sheets", type=["jpg", "jpeg", "png"],
                                   accept_multiple_files=batch, key=f"upload_{batch}", label_visibility="collapsed")
         hint = "Use clear images with all four corner squares visible."
         if require_identity:
-            hint += " Sheets with a readable student ID and clear marks are saved automatically."
+            hint += " The score appears first. Check the name and ID if the paper needs review."
         st.caption(hint)
     files = chosen if batch else [chosen] if chosen else []
     if not files:
+        st.session_state.pop("processed_intake", None)
         return
     if len(files) > 20:
         st.error("Upload up to 20 papers at a time.")
         return
-    with st.expander("Preview papers"):
+    if st.checkbox("Preview uploaded paper"):
         index = st.selectbox("Image", range(len(files)), format_func=lambda i: f"{i+1}. {files[i].name}")
         try:
             image = load_image(files[index].getvalue())
@@ -63,28 +83,43 @@ def upload(repo):
             show(image)
         except ScanError as error:
             st.error(str(error))
+    fingerprint = (exam.version_id,
+                   tuple((file.name, sha256(file.getvalue()).hexdigest()) for file in files))
+    already_processed = fingerprint == st.session_state.get("processed_intake")
     if require_identity:
-        fingerprint = (exam.version_id,
-                       tuple((file.name, sha256(file.getvalue()).hexdigest()) for file in files))
-        process_now = fingerprint != st.session_state.get("processed_intake")
-        if process_now:
-            st.session_state["processed_intake"] = fingerprint
+        process_now = not already_processed
     else:
         process_now = st.button("Grade papers", type="primary")
+    if not process_now and not already_processed:
+        return
+    scores_panel = st.container()
     if process_now:
         drafts, errors = [], []
-        progress = st.progress(0)
+        progress = st.progress(0, text="Grading answer bubbles")
         for index, file in enumerate(files, 1):
             data = file.getvalue()
-            progress.progress((index - 1) / len(files), text=f"Processing {file.name}")
+            progress.progress((index - 1) / len(files), text=f"Grading {file.name}")
             try:
                 scan = process(data, exam)
                 scan.stages = {"Perspective correction": scan.stages["Perspective correction"]}
-                corrected = scan.stages["Perspective correction"]
-                handwritten = read_student_fields(corrected, cloud_models="demo_storage" in st.session_state)
-                identity = read_identity(repo, exam, corrected) if handwritten is None else None
-                draft = {"exam": exam, "name": file.name, "data": data, "scan": scan,
-                         "marks": list(scan.marks)}
+                drafts.append({"exam": exam, "name": file.name, "data": data, "scan": scan,
+                               "marks": list(scan.marks)})
+            except (ValueError, cv2.error) as error:
+                errors.append((file.name, str(error)))
+        with scores_panel:
+            show_upload_scores(drafts)
+        for index, draft in enumerate(drafts, 1):
+            corrected = draft["scan"].stages["Perspective correction"]
+            progress.progress((index - 1) / len(drafts), text=f"Reading name and ID on {draft['name']}")
+            try:
+                identity = read_identity(repo, exam, corrected)
+                handwritten = None
+                if identity and handwriting_fields(corrected) is not None:
+                    draft["metadata"] = identity
+                    draft["identity_review"] = "The printed ID matched the student list. Check the name and ID before saving."
+                    continue
+                if not identity:
+                    handwritten = read_student_fields(corrected, cloud_models="demo_storage" in st.session_state)
                 if handwritten is not None:
                     name, student_id, message = handwritten
                     if name and student_id:
@@ -96,25 +131,32 @@ def upload(repo):
                 elif identity:
                     draft["metadata"] = identity
                     draft["verified_identity"] = True
-                    if not any(mark.status == "Ambiguous" for mark in scan.marks):
+                    if not any(mark.status == "Ambiguous" for mark in draft["marks"]):
                         try:
                             finalize_draft(repo, draft)
                         except ValueError as error:
                             draft["submission_error"] = str(error)
-                elif require_identity:
+                elif repo.has_roster(exam.exam_id):
                     draft["submission_error"] = "The printed student ID could not be matched to this exam roster. Check the ID and rescan the personalized sheet."
-                drafts.append(draft)
+                elif require_identity:
+                    draft["identity_review"] = "Enter the student name and ID from the paper before saving."
             except (ValueError, cv2.error) as error:
-                errors.append((file.name, str(error)))
+                draft["identity_review"] = f"The identity could not be read. Check the paper before saving. {error}"
         saved_count = sum("saved" in draft for draft in drafts)
         progress.progress(1.0, text=f"{len(drafts)} processed · {saved_count} saved · {len(errors)} failed")
         st.session_state["batch_number"] = st.session_state.get("batch_number", 0) + 1
+        st.session_state["processed_intake"] = fingerprint
         st.session_state["drafts"] = drafts
         st.session_state["scan_errors"] = errors
+    else:
+        with scores_panel:
+            show_upload_scores(st.session_state.get("drafts", []))
     for filename, error in st.session_state.get("scan_errors", []):
         st.error(f"{filename} — {error}")
     if st.session_state.get("drafts"):
-        link("results", "See results", ":material/fact_check:")
+        if st.button("Review results", type="primary", icon=":material/fact_check:"):
+            st.session_state["results_view"] = "Recent papers"
+            st.switch_page(st.session_state["routes"]["results"])
 
 
 def details_table(rows):
@@ -210,7 +252,7 @@ def new_results(repo):
             st.warning("The score is saved. The Excel file could not be updated. Download a fresh copy from Score Summary.")
     elif st.button("Save score", type="primary", disabled=not can_save, key=f"save{tag}"):
         try:
-            if handwriting_review and (repo.has_roster(exam.exam_id) or hasattr(repo, "role")):
+            if handwriting_review and repo.has_roster(exam.exam_id):
                 registered = repo.identity(exam.exam_id, student_id)
                 if not registered or registered[0].casefold() != name.strip().casefold():
                     raise ValueError("The name and ID must match this exam's student list.")
@@ -311,11 +353,12 @@ def edit_student(repo, result, record):
 
 def results(repo):
     header("Find Results", "Search for a student to view their saved score.")
-    if st.segmented_control("Results view", ["Saved scores", "Recent papers"], default="Saved scores",
-                            label_visibility="collapsed") == "Saved scores":
-        saved_results(repo)
-    else:
+    view = st.segmented_control("Results view", ["Saved scores", "Recent papers"], default="Saved scores",
+                                key="results_view", label_visibility="collapsed")
+    if view == "Recent papers":
         new_results(repo)
+    else:
+        saved_results(repo)
 
 def lab(repo):
     header("Processing Lab", "Inspect the image-processing stages and experiment with detection settings.")
@@ -342,4 +385,3 @@ def lab(repo):
     stage = st.selectbox("Processing stage", [name for name in STAGES if name in stages])
     st.write(STAGES[stage])
     show(stages[stage])
-

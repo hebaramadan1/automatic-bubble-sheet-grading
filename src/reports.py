@@ -7,13 +7,18 @@ from openpyxl.utils import get_column_letter
 from reportlab.pdfgen import canvas
 
 
-def spreadsheet_frame(records, csv=False):
+def grade_rows(records):
+    return [{"name": row["Student"], "id": row["Student ID"], "grade": row["Score"]}
+            for row in records]
+
+
+def spreadsheet_frame(records, csv=False, columns=None):
     def literal(value):
         if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
             return "'" + value
         return value
 
-    frame = pd.DataFrame(records)
+    frame = pd.DataFrame(records, columns=columns)
     return frame.map(literal) if csv else frame
 
 
@@ -21,21 +26,24 @@ def csv_report(records):
     return spreadsheet_frame(records, csv=True).to_csv(index=False).encode("utf-8-sig")
 
 
-def excel_report(records):
+def excel_report(records, *, columns=None, roster=None):
     stream = BytesIO()
     with pd.ExcelWriter(stream, engine="openpyxl") as writer:
-        spreadsheet_frame(records).to_excel(writer, index=False, sheet_name="Results")
-        sheet = writer.sheets["Results"]
-        sheet.freeze_panes = "A2"
-        sheet.auto_filter.ref = sheet.dimensions
-        for index, column in enumerate(sheet.columns, 1):
-            for cell in column:
-                if cell.data_type == "f":
-                    cell.data_type = "s"
-            column[0].fill = PatternFill("solid", fgColor="13665A")
-            column[0].font = Font(bold=True, color="FFFFFF")
-            sheet.column_dimensions[get_column_letter(index)].width = min(
-                48, max(12, max(len(str(cell.value)) for cell in column) + 3))
+        spreadsheet_frame(records, columns=columns).to_excel(writer, index=False, sheet_name="Results")
+        if roster is not None:
+            spreadsheet_frame(roster, columns=("name", "id", "status")).to_excel(
+                writer, index=False, sheet_name="Class roster")
+        for sheet in writer.sheets.values():
+            sheet.freeze_panes = "A2"
+            sheet.auto_filter.ref = sheet.dimensions
+            for index, column in enumerate(sheet.columns, 1):
+                for cell in column:
+                    if cell.data_type == "f":
+                        cell.data_type = "s"
+                column[0].fill = PatternFill("solid", fgColor="13665A")
+                column[0].font = Font(bold=True, color="FFFFFF")
+                sheet.column_dimensions[get_column_letter(index)].width = min(
+                    48, max(12, max(len(str(cell.value)) for cell in column) + 3))
     return stream.getvalue()
 
 
@@ -80,3 +88,4 @@ def score_distribution(records):
     return pd.cut(percentages, [-0.01, 20, 40, 60, 80, 100],
                   labels=["0–20", ">20–40", ">40–60", ">60–80", ">80–100"]
                   ).value_counts(sort=False).rename("Sheets")
+

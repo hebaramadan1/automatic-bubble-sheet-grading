@@ -1,0 +1,84 @@
+/* App-specific layout. Native widgets keep their focus and keyboard behavior. */
+[data-testid="stMainBlockContainer"] {
+  max-width: 75rem;
+  padding-top: clamp(2.4rem, 5vw, 4.4rem);
+}
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] {
+  border-bottom: 1px solid rgba(222, 236, 242, .14);
+}
+[data-testid="stSidebarNavLink"] {
+  border-radius: .65rem;
+}
+[data-testid="stSidebarNavLink"][aria-current="page"] {
+  background-color: #254052;
+}
+[data-testid="stMetric"] {
+  border-color: #D9E4E8;
+  padding: 1rem 1.2rem;
+}
+[data-testid="stMetricValue"] {
+  font-variant-numeric: tabular-nums;
+}
+.st-key-dashboard_hero {
+  background: linear-gradient(116deg, #142D40 0%, #183E4D 72%, #185657 100%);
+  border-radius: 1.15rem;
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+}
+.st-key-dashboard_hero h1 {
+  color: #FFFFFF;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -.045em;
+  line-height: 1.08;
+}
+.st-key-dashboard_hero p,
+.st-key-dashboard_hero small {
+  color: #DAE9EE;
+}
+.st-key-dashboard_hero [data-testid="stCaptionContainer"] p {
+  color: #E1EFF2 !important;
+}
+.st-key-dashboard_hero a {
+  display: inline-flex;
+  width: max-content;
+  background: #FFFFFF;
+  color: #142D40;
+  border-radius: .75rem;
+}
+.st-key-dashboard_hero a p {
+  color: #142D40;
+}
+.st-key-dashboard_hero a:hover {
+  background: #D9F1ED;
+}
+.st-key-grade_upload {
+  border-radius: 1rem;
+  padding: clamp(.85rem, 2.5vw, 1.4rem);
+}
+.st-key-grade_upload [data-testid="stFileUploaderDropzone"] {
+  background: #E6F3F1;
+  border: 1px dashed #699894;
+  border-radius: .8rem;
+}
+.st-key-find_student {
+  border-radius: 1rem;
+  padding: clamp(.85rem, 2.5vw, 1.4rem);
+}
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .st-key-dashboard_metrics [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+    gap: .5rem;
+  }
+  .st-key-dashboard_metrics [data-testid="stColumn"] {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+  }
+  .st-key-dashboard_metrics [data-testid="stMetric"] {
+    padding: .65rem;
+  }
+}
+

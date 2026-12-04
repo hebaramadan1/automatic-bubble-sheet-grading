@@ -5,3 +5,10 @@ pandas>=2.2,<4
 openpyxl>=3.1,<4
 reportlab>=4.4,<5
 Pillow>=11,<13
+PyMuPDF>=1.26,<2
+Authlib>=1.6,<2
+transformers>=5,<6
+sentencepiece>=0.2,<1
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0+cpu; sys_platform == "linux"
+

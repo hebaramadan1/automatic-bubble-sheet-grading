@@ -1,9 +1,13 @@
-from pathlib import Path
+from hashlib import sha256
 
 import cv2
 import streamlit as st
 
 from .model import CHOICES, grade, review
+from .intake import finalize_draft, read_identity
+from .handwriting import matching_saved_name, normalize_digits
+from .printed_id import valid_id
+from .streamlit_handwriting import read_student_fields
 from .reports import student_report
 from .ui_common import header, link, select_exam, thresholds
 from .vision import ScanError, annotate, load_image, png, process
@@ -29,19 +33,28 @@ def show(image):
 
 
 def upload(repo):
-    header("Grade Answer Sheets", "Upload a scan or photo of the generated sheet with all four corner markers visible.")
-    exam = select_exam(repo, choose_revision=True)
-    batch = st.radio("Grading mode", ["Single", "Batch"], horizontal=True) == "Batch"
-    chosen = st.file_uploader("Answer sheet images", type=["jpg", "jpeg", "png"],
-                              accept_multiple_files=batch, key=f"upload_{batch}")
+    header("Grade Papers", "Choose an exam and upload the completed answer sheets.")
+    exam_column, mode_column = st.columns([2, 1])
+    with exam_column:
+        exam = select_exam(repo, choose_revision=True)
+    with mode_column:
+        batch = st.radio("How many papers?", ["One paper", "Several papers"], horizontal=True) == "Several papers"
+    require_identity = hasattr(repo, "role") or repo.has_roster(exam.exam_id)
+    with st.container(border=True, key="grade_upload"):
+        st.markdown("#### Upload papers")
+        chosen = st.file_uploader("Student answer sheets", type=["jpg", "jpeg", "png"],
+                                  accept_multiple_files=batch, key=f"upload_{batch}", label_visibility="collapsed")
+        hint = "Use clear images with all four corner squares visible."
+        if require_identity:
+            hint += " Sheets with a readable student ID and clear marks are saved automatically."
+        st.caption(hint)
     files = chosen if batch else [chosen] if chosen else []
-    params = thresholds("grade")
     if not files:
         return
     if len(files) > 20:
-        st.error("Process up to 20 images per batch.")
+        st.error("Upload up to 20 papers at a time.")
         return
-    with st.expander("Preview upload"):
+    with st.expander("Preview papers"):
         index = st.selectbox("Image", range(len(files)), format_func=lambda i: f"{i+1}. {files[i].name}")
         try:
             image = load_image(files[index].getvalue())
@@ -50,50 +63,84 @@ def upload(repo):
             show(image)
         except ScanError as error:
             st.error(str(error))
-    if st.button("Process answer sheets", type="primary"):
+    if require_identity:
+        fingerprint = (exam.version_id,
+                       tuple((file.name, sha256(file.getvalue()).hexdigest()) for file in files))
+        process_now = fingerprint != st.session_state.get("processed_intake")
+        if process_now:
+            st.session_state["processed_intake"] = fingerprint
+    else:
+        process_now = st.button("Grade papers", type="primary")
+    if process_now:
         drafts, errors = [], []
         progress = st.progress(0)
         for index, file in enumerate(files, 1):
             data = file.getvalue()
             progress.progress((index - 1) / len(files), text=f"Processing {file.name}")
             try:
-                scan = process(data, exam, *params)
+                scan = process(data, exam)
                 scan.stages = {"Perspective correction": scan.stages["Perspective correction"]}
-                drafts.append({"exam": exam, "name": file.name, "data": data, "scan": scan,
-                               "marks": list(scan.marks)})
-            except (ScanError, cv2.error) as error:
+                corrected = scan.stages["Perspective correction"]
+                handwritten = read_student_fields(corrected, cloud_models="demo_storage" in st.session_state)
+                identity = read_identity(repo, exam, corrected) if handwritten is None else None
+                draft = {"exam": exam, "name": file.name, "data": data, "scan": scan,
+                         "marks": list(scan.marks)}
+                if handwritten is not None:
+                    name, student_id, message = handwritten
+                    if name and student_id:
+                        registered = repo.identity(exam.exam_id, student_id)
+                        candidates = [registered[0]] if registered else []
+                        name = matching_saved_name(name, candidates) or name
+                    draft["metadata"] = (name, student_id)
+                    draft["identity_review"] = message
+                elif identity:
+                    draft["metadata"] = identity
+                    draft["verified_identity"] = True
+                    if not any(mark.status == "Ambiguous" for mark in scan.marks):
+                        try:
+                            finalize_draft(repo, draft)
+                        except ValueError as error:
+                            draft["submission_error"] = str(error)
+                elif require_identity:
+                    draft["submission_error"] = "The printed student ID could not be matched to this exam roster. Check the ID and rescan the personalized sheet."
+                drafts.append(draft)
+            except (ValueError, cv2.error) as error:
                 errors.append((file.name, str(error)))
-        progress.progress(1.0, text=f"{len(drafts)} processed · {len(errors)} failed")
+        saved_count = sum("saved" in draft for draft in drafts)
+        progress.progress(1.0, text=f"{len(drafts)} processed · {saved_count} saved · {len(errors)} failed")
         st.session_state["batch_number"] = st.session_state.get("batch_number", 0) + 1
         st.session_state["drafts"] = drafts
         st.session_state["scan_errors"] = errors
     for filename, error in st.session_state.get("scan_errors", []):
         st.error(f"{filename} — {error}")
     if st.session_state.get("drafts"):
-        link("results", "Review latest batch", ":material/fact_check:")
+        link("results", "See results", ":material/fact_check:")
 
 
 def details_table(rows):
     st.dataframe(rows, hide_index=True, width="stretch",
                  column_config={"Fill margin": st.column_config.NumberColumn(format="%.3f")})
-    st.caption("Fill margin is the difference between the two highest fill ratios.")
+    st.caption("A small gap means the two darkest bubbles were shaded by similar amounts.")
 
 
 def new_results(repo):
     drafts = st.session_state.get("drafts", [])
     if not drafts:
-        st.info("Process answer sheets to start a review.")
-        link("grade", "Grade answer sheets", ":material/document_scanner:")
+        st.info("Grade papers to start a review.")
+        link("grade", "Grade papers", ":material/document_scanner:")
         return
     batch = st.session_state["batch_number"]
     summary_rows = []
     for draft in drafts:
         summary, _ = grade(draft["exam"], draft["marks"])
         summary_rows.append({"Image": draft["name"], "Exam": draft["exam"].title,
+                             "Student": draft.get("metadata", ("", ""))[0],
+                             "Student ID": draft.get("metadata", ("", ""))[1],
                              "Status": "Finalized" if "saved" in draft else
+                             "Blocked" if draft.get("submission_error") else
                              "Needs review" if summary["Ambiguous"] else "Ready", **summary})
     st.dataframe(summary_rows, hide_index=True, width="stretch")
-    index = st.selectbox("Inspect answer sheet", range(len(drafts)),
+    index = st.selectbox("Choose a paper", range(len(drafts)),
                          format_func=lambda i: f"{i+1}. {drafts[i]['name']}", key=f"draft{batch}")
     draft = drafts[index]
     exam, scan, marks = draft["exam"], draft["scan"], draft["marks"]
@@ -102,15 +149,30 @@ def new_results(repo):
     a, b = st.columns(2)
     saved = draft.get("saved")
     draft_name, draft_id = draft.get("metadata", ("", ""))
-    name = a.text_input("Student name", value=draft_name, max_chars=100, key=f"name{tag}",
-                        disabled=bool(saved))
-    student_id = b.text_input("Student ID", value=draft_id, max_chars=100, key=f"id{tag}",
-                              disabled=bool(saved))
-    if not saved:
-        draft["metadata"] = (name, student_id)
+    handwriting_review = draft.get("identity_review", "")
+    confirmation = f"checked_identity_{tag}"
+    if not saved and handwriting_review:
+        st.caption(handwriting_review)
+    if draft.get("verified_identity") or (not handwriting_review and
+            (hasattr(repo, "role") or repo.has_roster(exam.exam_id))):
+        a.metric("Student", draft_name or "Unidentified", border=True)
+        b.metric("Student ID", draft_id or "—", border=True)
+        name, student_id = draft_name, draft_id
+    else:
+        def reset_confirmation():
+            st.session_state[confirmation] = False
+
+        name = a.text_input("Student name", value=draft_name, max_chars=100, key=f"name{tag}",
+                            disabled=bool(saved), on_change=reset_confirmation if handwriting_review else None)
+        student_id = b.text_input("Student ID", value=draft_id, max_chars=100, key=f"id{tag}",
+                                  disabled=bool(saved), on_change=reset_confirmation if handwriting_review else None)
+        if handwriting_review:
+            student_id = normalize_digits(student_id.strip())
+        if not saved:
+            draft["metadata"] = (name, student_id)
     unresolved = [i for i, mark in enumerate(scan.marks) if mark.status == "Ambiguous"]
     if unresolved and "saved" not in draft:
-        with st.expander("Review ambiguous marks", expanded=True):
+        with st.expander("Check unclear answers", expanded=True):
             for i in unresolved:
                 options = [None, "", *CHOICES[:exam.choices]]
                 previous = (marks[i].selected[0] if marks[i].selected else "") if marks[i].reviewed else None
@@ -122,7 +184,7 @@ def new_results(repo):
     a, b, c = st.columns(3)
     a.metric("Score", f"{summary['Score']:g} / {summary['Maximum']:g}", border=True)
     b.metric("Grade", f"{summary['Percentage']:g}%", border=True)
-    c.metric("Awaiting review", summary["Ambiguous"], border=True)
+    c.metric("Answers to check", summary["Ambiguous"], border=True)
     annotated = annotate(scan, exam, rows)
     st.caption("🟢 Correct · 🔴 Incorrect · 🔵 Correct option · ⚪ Unanswered · 🟠 Multiple or ambiguous")
     view = st.segmented_control("Sheet view", ["Original", "Processed", "Annotated"],
@@ -135,55 +197,105 @@ def new_results(repo):
         show(annotated)
     details_table(rows)
     image = png(annotated)
-    if "saved" in draft:
-        st.success("Grade finalized.")
-    elif st.button("Finalize grade", type="primary",
-                   disabled=bool(summary["Ambiguous"]) or not (name.strip() or student_id.strip()),
-                   key=f"save{tag}"):
+    checked = not handwriting_review or bool(saved) or st.checkbox(
+        "I checked the name and ID against the paper", key=confirmation)
+    can_save = bool(name.strip() or student_id.strip()) and not summary["Ambiguous"] and checked
+    if handwriting_review:
+        can_save = can_save and bool(name.strip()) and valid_id(student_id)
+    if draft.get("submission_error"):
+        st.error(draft["submission_error"])
+    elif "saved" in draft:
+        st.success("Score saved.")
+        if draft.get("export_pending"):
+            st.warning("The score is saved. The Excel file could not be updated. Download a fresh copy from Score Summary.")
+    elif st.button("Save score", type="primary", disabled=not can_save, key=f"save{tag}"):
         try:
-            draft["saved"] = repo.finalize(exam, name, student_id, draft["name"], draft["data"],
-                                           summary, rows, image)
-            draft["metadata"] = (name.strip(), student_id.strip())
+            if handwriting_review and (repo.has_roster(exam.exam_id) or hasattr(repo, "role")):
+                registered = repo.identity(exam.exam_id, student_id)
+                if not registered or registered[0].casefold() != name.strip().casefold():
+                    raise ValueError("The name and ID must match this exam's student list.")
+                draft["metadata"] = registered
+            finalize_draft(repo, draft)
         except ValueError as error:
             st.error(str(error))
         else:
             st.rerun()
-    st.download_button("Download annotated PNG", image, "annotated.png", "image/png")
+    st.download_button("Download marked paper", image, "annotated.png", "image/png")
     if "saved" in draft:
         st.download_button("Download student report", student_report(exam, name, student_id, summary, rows),
                            "student-report.pdf", "application/pdf", key="draft_pdf")
 
 
 def saved_results(repo):
-    exams = {0: "All examinations", **{e.exam_id: f"{e.title} · #{e.exam_id}" for e in repo.exams()}}
-    exam_id = st.selectbox("Examination filter", list(exams), format_func=exams.__getitem__)
-    search = st.text_input("Search name or student ID")
-    if not search.strip():
-        st.info("Enter a student name or ID to find saved results.")
+    exams = {0: "All exams", **{e.exam_id: f"{e.title} · #{e.exam_id}" for e in repo.exams()}}
+    with st.form("find_student"):
+        search_column, exam_column = st.columns([2, 1])
+        search = search_column.text_input("Search by name or student ID", placeholder="Enter a name or ID").strip()
+        exam_id = exam_column.selectbox("Exam", list(exams), format_func=exams.__getitem__)
+        submitted = st.form_submit_button("Search", type="primary")
+    if submitted:
+        st.session_state["student_search"] = (search, exam_id)
+        change_search_page(0)
+    term, selected_exam = st.session_state.get("student_search", ("", 0))
+    if not term:
+        if submitted:
+            st.info("Enter a student name or ID to search.")
         return
-    records = repo.records(exam_id, search)
-    if not records:
-        st.info("No finalized grades match these filters.")
+    if selected_exam not in exams:
+        st.info("Choose an exam and search again.")
         return
-    record = st.selectbox("Open saved result", records,
-                          index=None, placeholder="Choose a result",
-                          format_func=lambda row: f"#{row['Record']} · {row['Student'] or row['Student ID']}")
+    page = st.session_state.get("student_search_page", 0)
+    page_size = 20
+    matches = repo.records(selected_exam, term, limit=page_size + 1, offset=page * page_size)
+    has_next = len(matches) > page_size
+    if page or has_next:
+        previous, current, following = st.columns([1, 2, 1])
+        previous.button("Previous", disabled=page == 0, on_click=change_search_page, args=(page - 1,))
+        current.caption(f"Page {page + 1}")
+        following.button("Next", disabled=not has_next, on_click=change_search_page, args=(page + 1,))
+    if not matches:
+        st.info("No students match your search.")
+        return
+    record = st.selectbox("Open a student result", matches[:page_size], index=None, key="open_student_result",
+                          placeholder="Choose a student",
+                          format_func=lambda row: f"{row['Student']} · {row['Student ID']} · {row['Exam']}")
     if record is None:
         return
+    st.subheader(record["Student"] or record["Student ID"])
+    st.caption(f"{record['Student ID']} · {record['Exam']}")
+    score, percent = st.columns(2)
+    score.metric("Score", f"{record['Score']:g} / {record['Maximum']:g}", border=True)
+    percent.metric("Grade", f"{record['Percentage']:g}%", border=True)
     result = record["Record"]
     try:
         image, rows = repo.detail(result)
     except ValueError as error:
         st.info(str(error))
         return
-    st.metric("Score", f"{record['Score']:g} / {record['Maximum']:g}", border=True)
     st.image(image, width=560)
     details_table(rows)
-    st.download_button("Download saved annotation", image, "annotated.png", "image/png")
+    st.download_button("Download marked paper", image, "annotated.png", "image/png")
     st.download_button("Download saved report",
                        student_report(repo.exam(record["Revision"]), record["Student"],
                                       record["Student ID"], record, rows), "student-report.pdf",
                        "application/pdf")
+    if not getattr(repo, "manages_exams", True):
+        return
+    if not hasattr(repo, "role"):
+        edit_student(repo, result, record)
+    with st.expander("Delete record"):
+        confirmed = st.checkbox("I want to permanently delete this score", key=f"confirm{result}")
+        if st.button("Delete result", disabled=not confirmed, key=f"delete{result}"):
+            repo.delete(result)
+            st.rerun()
+
+
+def change_search_page(page):
+    st.session_state["student_search_page"] = page
+    st.session_state.pop("open_student_result", None)
+
+
+def edit_student(repo, result, record):
     with st.expander("Edit student details"):
         with st.form(f"student{result}"):
             name = st.text_input("Student name", record["Student"], max_chars=100)
@@ -195,20 +307,15 @@ def saved_results(repo):
                     st.error(str(error))
                 else:
                     st.rerun()
-    with st.expander("Delete record"):
-        confirmed = st.checkbox("Permanently delete this finalized record", key=f"confirm{result}")
-        if st.button("Delete result", disabled=not confirmed, key=f"delete{result}"):
-            repo.delete(result)
-            st.rerun()
 
 
 def results(repo):
-    header("Grading Results", "Review detected marks, finalize grades, and manage saved records.")
-    if st.segmented_control("Results view", ["Latest batch", "Saved results"], default="Latest batch") == "Saved results":
+    header("Find Results", "Search for a student to view their saved score.")
+    if st.segmented_control("Results view", ["Saved scores", "Recent papers"], default="Saved scores",
+                            label_visibility="collapsed") == "Saved scores":
         saved_results(repo)
     else:
         new_results(repo)
-
 
 def lab(repo):
     header("Processing Lab", "Inspect the image-processing stages and experiment with detection settings.")

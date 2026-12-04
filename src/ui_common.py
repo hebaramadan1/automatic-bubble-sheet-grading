@@ -9,19 +9,20 @@ def header(title, description):
 
 
 def link(route, label, icon):
-    st.page_link(st.session_state["routes"][route], label=label, icon=icon)
+    if route in st.session_state.get("routes", {}):
+        st.page_link(st.session_state["routes"][route], label=label, icon=icon)
 
 
-def select_exam(repo, label="Examination", choose_revision=False):
+def select_exam(repo, label="Exam", choose_revision=False, revision_label="Exam version"):
     exams = repo.exams()
     if not exams:
-        st.info("Create an examination to continue.")
-        link("exam", "Create examination", ":material/add:")
+        st.info("Set up an exam to continue.")
+        link("exam", "Set up an exam", ":material/add:")
         st.stop()
     selected = st.selectbox(label, exams, format_func=lambda exam: f"{exam.title} · #{exam.exam_id}")
     if choose_revision:
         revisions = repo.revisions(selected.exam_id)
-        return st.selectbox("Answer key revision", revisions, key=f"revision_{selected.exam_id}",
+        return st.selectbox(revision_label, revisions, key=f"revision_{selected.exam_id}",
                             format_func=lambda exam: f"#{exam.version_id} · {exam.title}")
     return selected
 
@@ -41,3 +42,4 @@ def thresholds(key):
         block = st.slider("Adaptive window (pixels)", 31, 101, 61, 2, key=f"{key}_block")
         bias = st.slider("Adaptive offset", 3, 25, 12, key=f"{key}_bias")
     return threshold, margin, block, bias
+

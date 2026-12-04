@@ -122,7 +122,7 @@ def read_handwriting(corrected, *, arabic_model_path=None, printed_student_id=""
     fields, arabic = layout
     lines = [line_image(field) for field in fields]
     if not any(line is not None for line in lines):
-        return "", "", "The name and ID boxes are blank or too faint. Check the original paper."
+        return "", printed_student_id, "The handwriting boxes are blank or too faint. Check the original paper."
     if arabic:
         if arabic_model_path is not None and lines[0] is not None:
             from .arabic_handwriting import read_arabic_line
@@ -136,6 +136,9 @@ def read_handwriting(corrected, *, arabic_model_path=None, printed_student_id=""
         )
         if not any("\u0600" <= letter <= "\u06ff" and letter.isalpha() for letter in name):
             name = ""
+    elif printed_student_id:
+        name, = suggest(lines[:1], "GRADEFLOW_HANDWRITING_MODEL")
+        student_id = printed_student_id
     else:
         name, student_id = suggest(lines, "GRADEFLOW_HANDWRITING_MODEL")
     name = " ".join(name.split()).strip(" .,:;")
@@ -147,4 +150,3 @@ def read_handwriting(corrected, *, arabic_model_path=None, printed_student_id=""
     if not name or not student_id:
         return name, student_id, "Check the paper and fill in any name or ID the app could not read."
     return name, student_id, "Check the name and ID against the original paper before saving."
-

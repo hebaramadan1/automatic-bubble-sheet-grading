@@ -353,7 +353,8 @@ def edit_student(repo, result, record):
 
 def results(repo):
     header("Find Results", "Search for a student to view their saved score.")
-    view = st.segmented_control("Results view", ["Saved scores", "Recent papers"], default="Saved scores",
+    st.session_state.setdefault("results_view", "Saved scores")
+    view = st.segmented_control("Results view", ["Saved scores", "Recent papers"],
                                 key="results_view", label_visibility="collapsed")
     if view == "Recent papers":
         new_results(repo)

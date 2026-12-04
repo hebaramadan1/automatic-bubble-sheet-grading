@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from tempfile import gettempdir
 
-from .handwriting import handwriting_fields, read_handwriting
+from .handwriting import handwriting_fields, line_image, read_handwriting
 from .hosted_handwriting import arabic_weights
 from .printed_id import read_printed_id
 
@@ -38,16 +38,19 @@ def read_student_fields(corrected, *, cloud_models):
     layout = handwriting_fields(corrected)
     if layout is None:
         return None
-    _, arabic = layout
+    fields, arabic = layout
     printed = read_printed_id(corrected) or ""
     arabic_model = None
     if cloud_models:
-        if arabic and not os.environ.get("GRADEFLOW_ARABIC_HANDWRITING_MODEL"):
+        name_has_ink = line_image(fields[0]) is not None
+        id_has_ink = not printed and line_image(fields[1]) is not None
+        needs_english_model = (not arabic and name_has_ink) or id_has_ink
+        if arabic and name_has_ink and not os.environ.get("GRADEFLOW_ARABIC_HANDWRITING_MODEL"):
             try:
                 arabic_model = arabic_weights()
             except (OSError, RuntimeError) as error:
                 logger.warning("Arabic weights unavailable (%s)", type(error).__name__)
-        if (not arabic or not printed) and not os.environ.get("GRADEFLOW_HANDWRITING_MODEL"):
+        if needs_english_model and not os.environ.get("GRADEFLOW_HANDWRITING_MODEL"):
             try:
                 os.environ["GRADEFLOW_HANDWRITING_MODEL"] = str(english_weights())
             except (ImportError, OSError, RuntimeError, ValueError) as error:
@@ -56,4 +59,3 @@ def read_student_fields(corrected, *, cloud_models):
         return read_handwriting(corrected, arabic_model_path=arabic_model, printed_student_id=printed)
     except (ImportError, OSError, RuntimeError, ValueError):
         return "", printed, "Name recognition is unavailable. Check and enter the identity from the paper."
-

@@ -109,6 +109,7 @@ def register(working, stages, exam):
     gray = stages["Grayscale"]
     target = np.float32(MARKERS)
     quads = candidate_quads(marker_candidates(stages), gray.size)
+    other_layouts = set()
     for _, corners in quads[:24]:
         for turn in range(4):
             ordered = np.roll(corners, turn, axis=0)
@@ -127,9 +128,16 @@ def register(working, stages, exam):
             white = np.median(levels[:13][np.array(signature(exam)) == 0])
             if white - black < 48 or np.max(levels[13:17]) >= (white + black) / 2:
                 continue
-            if tuple((levels[:13] < (white + black) / 2).astype(int)) != signature(exam):
-                continue
             if levels[17] >= (white + black) / 2 or sum(levels[18:] > (white + black) / 2) < 2:
+                continue
+            bits = tuple((levels[:13] < (white + black) / 2).astype(int))
+            expected = signature(exam)
+            if bits != expected:
+                if bits[:3] == expected[:3]:
+                    number = sum(bit << (9 - index) for index, bit in enumerate(bits[3:]))
+                    questions, choices = number >> 3, number & 7
+                    if 1 <= questions <= 80 and 2 <= choices <= 6:
+                        other_layouts.add((questions, choices))
                 continue
             corrected = cv2.warpPerspective(working, transform, (WIDTH, HEIGHT),
                                             borderValue=(255, 255, 255))
@@ -141,8 +149,17 @@ def register(working, stages, exam):
                 cv2.putText(found, str(i), (x + 14, y + 5), cv2.FONT_HERSHEY_SIMPLEX,
                             0.7, (44, 145, 28), 2)
             return found, corrected
-    raise ScanError("Registration failed. Check that all four squares and the template code are "
-                    "visible, the sheet matches the selected layout, and the image is well lit.")
+    if len(other_layouts) == 1:
+        questions, choices = next(iter(other_layouts))
+        raise ScanError(
+            f"This sheet has {questions} questions and {choices} choices per question. "
+            f"The selected exam expects {len(exam.key)} questions and {exam.choices} choices. "
+            "Select the matching exam and version, then retry."
+        )
+    raise ScanError(
+        "Could not read the sheet markers or template code. Use a GradeFlow answer sheet "
+        "and retake the photo with all four corner squares and the bottom code visible."
+    )
 
 
 def process(data, exam, threshold=0.55, margin=0.15, block=61, bias=12):
@@ -205,3 +222,4 @@ def png(image):
     if not ok:
         raise ScanError("The result image could not be encoded.")
     return buffer.tobytes()
+

@@ -12,7 +12,7 @@ python -m venv .venv
 .venv\Scripts\python -m streamlit run app.py
 ```
 
-On Linux or macOS, substitute `.venv/bin/python` for `.venv\Scripts\python`. Open `http://127.0.0.1:8501` if the browser does not open. Installation downloads dependencies. The application runs locally and keeps its data in `data/grades.sqlite`.
+On Linux or macOS, substitute `.venv/bin/python` for `.venv\Scripts\python`. Open `http://127.0.0.1:8501` if the browser does not open. Installation downloads dependencies. The demo isolates each browser session. Download results before closing or refreshing. To persist data in an access-controlled local installation, set `BUBBLE_GRADER_DB` to a local SQLite path before starting Streamlit.
 
 ## Demonstrate the project
 
@@ -39,3 +39,4 @@ The generator creates the source PDF, all ten test images, ground truth, and per
 - [Testing report](docs/testing.md)
 - [User manual](docs/user-manual.md)
 - [Final academic report](docs/final-report.md)
+

@@ -18,6 +18,41 @@ def test_dashboard(tmp_path, monkeypatch):
     assert len(app.metric) == 3
 
 
+def test_demo_sessions_do_not_share_results(monkeypatch):
+    monkeypatch.delenv("BUBBLE_GRADER_DB", raising=False)
+    first = AppTest.from_file(str(ROOT / "app.py")).run()
+    store = first.session_state["demo_storage"]
+    repo = Repository(Path(store.name) / "demo.sqlite")
+    repo.save_exam(DEMO)
+    first.run()
+    second = AppTest.from_file(str(ROOT / "app.py")).run()
+    assert not first.exception and not second.exception
+    assert str(first.metric[0].value) == "1"
+    assert str(second.metric[0].value) == "0"
+
+
+def test_saved_result_is_hidden_until_selected(tmp_path):
+    path = tmp_path / "private.sqlite"
+    repo = Repository(path)
+    exam = repo.exam(repo.save_exam(DEMO))
+    data, _ = sample(exam, "aligned")
+    scan = process(data, exam)
+    marks = list(scan.marks)
+    marks[4] = review(marks[4], "A")
+    summary, rows = grade(exam, marks)
+    repo.finalize(exam, "Demo learner", "00042", "demo.png", data, summary, rows,
+                  png(annotate(scan, exam, rows)))
+    app = AppTest.from_string(
+        f"from src.review_ui import saved_results\nfrom src.storage import Repository\n"
+        f"saved_results(Repository({str(path)!r}))"
+    ).run()
+    assert not app.metric
+    app.text_input[0].set_value("00042").run()
+    assert not app.metric
+    app.selectbox[1].set_value(repo.records()[0]).run()
+    assert not app.exception and app.metric[0].value == "17 / 20"
+
+
 def test_instructor_flow(tmp_path):
     path = tmp_path / "exam.sqlite"
     app = AppTest.from_string(
@@ -108,3 +143,4 @@ def test_batch_upload_and_lab(tmp_path):
     app.selectbox[1].set_value("Normalized threshold").run()
     assert not app.exception
     assert "Fill ratio" in app.markdown[0].value or "fill ratio" in app.markdown[0].value
+

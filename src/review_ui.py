@@ -5,7 +5,7 @@ import streamlit as st
 
 from .model import CHOICES, grade, review
 from .reports import student_report
-from .ui_common import downloads, header, link, select_exam, thresholds
+from .ui_common import header, link, select_exam, thresholds
 from .vision import ScanError, annotate, load_image, png, process
 
 STAGES = {
@@ -137,7 +137,9 @@ def new_results(repo):
     image = png(annotated)
     if "saved" in draft:
         st.success("Grade finalized.")
-    elif st.button("Finalize grade", type="primary", disabled=bool(summary["Ambiguous"]), key=f"save{tag}"):
+    elif st.button("Finalize grade", type="primary",
+                   disabled=bool(summary["Ambiguous"]) or not (name.strip() or student_id.strip()),
+                   key=f"save{tag}"):
         try:
             draft["saved"] = repo.finalize(exam, name, student_id, draft["name"], draft["data"],
                                            summary, rows, image)
@@ -156,15 +158,20 @@ def saved_results(repo):
     exams = {0: "All examinations", **{e.exam_id: f"{e.title} · #{e.exam_id}" for e in repo.exams()}}
     exam_id = st.selectbox("Examination filter", list(exams), format_func=exams.__getitem__)
     search = st.text_input("Search name or student ID")
+    if not search.strip():
+        st.info("Enter a student name or ID to find saved results.")
+        return
     records = repo.records(exam_id, search)
     if not records:
         st.info("No finalized grades match these filters.")
         return
-    st.dataframe(records, hide_index=True, width="stretch")
-    downloads(records, "saved")
     record = st.selectbox("Open saved result", records,
+                          index=None, placeholder="Choose a result",
                           format_func=lambda row: f"#{row['Record']} · {row['Student'] or row['Student ID']}")
+    if record is None:
+        return
     result = record["Record"]
+    st.metric("Score", f"{record['Score']:g} / {record['Maximum']:g}", border=True)
     image, rows = repo.detail(result)
     st.image(image, width=560)
     details_table(rows)
@@ -224,3 +231,4 @@ def lab(repo):
     stage = st.selectbox("Processing stage", [name for name in STAGES if name in stages])
     st.write(STAGES[stage])
     show(stages[stage])
+

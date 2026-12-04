@@ -96,7 +96,7 @@ def test_synthetic_suite():
 
 def test_wrong_layout():
     data, _ = sample(DEMO, "aligned")
-    with pytest.raises(ScanError, match="Registration failed"):
+    with pytest.raises(ScanError, match=r"sheet has 20 questions and 4 choices.*expects 19 questions"):
         process(data, Exam("Other", "DIP", 4, 1, ("A",) * 19))
 
 
@@ -124,3 +124,4 @@ def test_morphology_preserves_markers_and_removes_isolated_dark_pixels():
     assert stages["Adaptive threshold"][40, 40] == 255
     assert stages["Morphology"][40, 40] == 0
     assert stages["Morphology"][100, 100] == 255
+

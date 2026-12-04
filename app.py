@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import streamlit as st
 
@@ -8,10 +10,16 @@ from src.storage import Repository
 st.set_page_config(page_title="Bubble Sheet Studio", page_icon="◉", layout="wide")
 
 @st.cache_resource
-def repository():
-    return Repository(os.environ.get("BUBBLE_GRADER_DB"))
+def configured_repository(path):
+    return Repository(path)
 
-repo = repository()
+db_path = os.environ.get("BUBBLE_GRADER_DB")
+if db_path:
+    repo = configured_repository(db_path)
+else:
+    if "demo_storage" not in st.session_state:
+        st.session_state.demo_storage = TemporaryDirectory(prefix="gradeflow-demo-")
+    repo = Repository(Path(st.session_state.demo_storage.name) / "demo.sqlite")
 routes = [
     ("Dashboard", "dashboard", ":material/dashboard:", screens.dashboard),
     ("Create Examination", "exam", ":material/edit_document:", screens.examination),
@@ -30,5 +38,8 @@ st.session_state["routes"] = pages
 with st.sidebar:
     st.markdown("### ◉ Bubble Sheet Studio")
     st.caption("Digital Image Processing")
+    if not db_path:
+        st.caption("Demo session · Download results before closing or refreshing.")
 navigation = st.navigation(list(pages.values()))
 navigation.run()
+

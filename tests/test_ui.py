@@ -117,4 +117,33 @@ def test_batch_upload(tmp_path):
     assert not app.exception
     assert len(app.session_state["drafts"]) == 1
     assert app.session_state["scan_errors"][0][0] == "corrupt.png"
+    assert app.metric[0].label == "Provisional score"
+    assert app.metric[0].value.endswith(" / 20")
 
+
+def test_demo_upload_matches_printed_id_before_running_handwriting_ocr(tmp_path, monkeypatch):
+    path = tmp_path / "upload.sqlite"
+    repo = Repository(path)
+    exam = repo.exam(repo.save_exam(DEMO))
+    repo.import_roster(exam.exam_id, [("\u0646\u0648\u0631 \u0639\u0644\u064a", "10001")])
+    data, _ = sample(exam, "aligned")
+    from src import review_ui
+
+    monkeypatch.setattr(review_ui, "read_identity", lambda *args: ("\u0646\u0648\u0631 \u0639\u0644\u064a", "10001"))
+    monkeypatch.setattr(review_ui, "handwriting_fields", lambda *args: ([], True))
+
+    def unexpected_ocr(*args, **kwargs):
+        raise AssertionError("A roster match should skip OCR.")
+
+    monkeypatch.setattr(review_ui, "read_student_fields", unexpected_ocr)
+    app = AppTest.from_string(
+        "import streamlit as st\n"
+        "from src.review_ui import upload\n"
+        "from src.storage import Repository\n"
+        "st.session_state['demo_storage'] = True\n"
+        f"upload(Repository({str(path)!r}))"
+    ).run()
+    app.file_uploader[0].set_value(("demo.png", data, "image/png")).run()
+    assert not app.exception
+    assert app.metric[0].value.endswith(" / 20")
+    assert app.session_state["drafts"][0]["metadata"] == ("\u0646\u0648\u0631 \u0639\u0644\u064a", "10001")

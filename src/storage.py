@@ -98,6 +98,19 @@ class Repository:
             raise ValueError("Enter a student name or ID of at most 100 characters.")
         return name, student_id
 
+    @staticmethod
+    def _check_student_id(db, exam_id, student_id, exclude_result=None):
+        if not student_id:
+            return
+        db.create_function("casefold", 1, str.casefold, deterministic=True)
+        duplicate = db.execute("""
+            SELECT 1 FROM results r JOIN students s ON s.id=r.student_id
+            WHERE r.exam_id=? AND casefold(s.external_id)=? AND r.id IS NOT ?
+            LIMIT 1
+            """, (exam_id, student_id.casefold(), exclude_result)).fetchone()
+        if duplicate:
+            raise ValueError("This student ID already has a finalized result for this examination.")
+
     def finalize(self, exam, name, student_id, source, data, summary, rows, annotation):
         name, student_id = self._student(name, student_id)
         if summary["Ambiguous"]:
@@ -110,6 +123,7 @@ class Repository:
             if db.execute("SELECT 1 FROM results WHERE exam_id=? AND image_hash=?",
                           (exam.exam_id, digest)).fetchone():
                 raise ValueError("This image already has a finalized result for this examination.")
+            self._check_student_id(db, exam.exam_id, student_id)
             student = db.execute("INSERT INTO students(name,external_id) VALUES(?,?)",
                                  (name, student_id)).lastrowid
             result = db.execute("INSERT INTO results(exam_id,version_id,student_id,image_hash,source,"
@@ -138,14 +152,21 @@ class Repository:
 
     def detail(self, result):
         with self.transaction() as db:
-            image = db.execute("SELECT annotation FROM results WHERE id=?", (result,)).fetchone()[0]
+            record = db.execute("SELECT annotation FROM results WHERE id=?", (result,)).fetchone()
+            if record is None:
+                raise ValueError("This result is no longer available.")
             rows = db.execute("SELECT detail FROM question_results WHERE result_id=? ORDER BY number",
                               (result,))
-            return image, [json.loads(row[0]) for row in rows]
+            return record[0], [json.loads(row[0]) for row in rows]
 
     def update_student(self, result, name, student_id):
         name, student_id = self._student(name, student_id)
         with self.transaction() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT exam_id FROM results WHERE id=?", (result,)).fetchone()
+            if row is None:
+                raise ValueError("This result is no longer available.")
+            self._check_student_id(db, row["exam_id"], student_id, exclude_result=result)
             db.execute("UPDATE students SET name=?, external_id=? WHERE id="
                        "(SELECT student_id FROM results WHERE id=?)", (name, student_id, result))
 
@@ -155,3 +176,4 @@ class Repository:
             if student:
                 db.execute("DELETE FROM results WHERE id=?", (result,))
                 db.execute("DELETE FROM students WHERE id=?", (student[0],))
+

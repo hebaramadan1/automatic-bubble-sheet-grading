@@ -68,6 +68,16 @@ def test_complete_workflow(tmp_path):
     record = repo.finalize(exam, "Demo student", "001", "aligned.png", data, summary, rows, image)
     with pytest.raises(ValueError, match="already"):
         repo.finalize(exam, "Demo student", "001", "duplicate.png", data, summary, rows, image)
+    another_scan = data + b"new scan"
+    with pytest.raises(ValueError, match="student ID already"):
+        repo.finalize(exam, "Demo student", "001", "new-scan.png", another_scan, summary, rows, image)
+    other = repo.finalize(exam, "Other student", "002", "other.png", another_scan, summary, rows, image)
+    with pytest.raises(ValueError, match="student ID already"):
+        repo.update_student(other, "Other student", "001")
+    assert repo.records(search="002")[0]["Student"] == "Other student"
+    repo.delete(other)
+    with pytest.raises(ValueError, match="no longer available"):
+        repo.detail(other)
     assert repo.detail(record) == (image, rows)
     newer = repo.save_exam(Exam("Edited", exam.subject, exam.choices, 2, tuple("D" * 20),
                                 exam.exam_id))

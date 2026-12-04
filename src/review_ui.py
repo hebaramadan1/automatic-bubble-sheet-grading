@@ -171,8 +171,12 @@ def saved_results(repo):
     if record is None:
         return
     result = record["Record"]
+    try:
+        image, rows = repo.detail(result)
+    except ValueError as error:
+        st.info(str(error))
+        return
     st.metric("Score", f"{record['Score']:g} / {record['Maximum']:g}", border=True)
-    image, rows = repo.detail(result)
     st.image(image, width=560)
     details_table(rows)
     st.download_button("Download saved annotation", image, "annotated.png", "image/png")
